@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>社区老年人MCI风险分层评估系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .header p {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 20px;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        
+        .card-header.game-header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .card-body {
+            padding: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+        
+        .form-group select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s;
+            background: white;
+            cursor: pointer;
+        }
+        
+        .form-group select:focus {
+            outline: none;
+            border-color: #4facfe;
+            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.2);
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .result-section {
+            display: none;
+        }
+        
+        .result-section.show {
+            display: block;
+        }
+        
+        .risk-indicator {
+            text-align: center;
+            padding: 30px;
+        }
+        
+        .risk-circle {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .risk-circle.low {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+        
+        .risk-circle.medium {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .risk-circle.high {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+        }
+        
+        .risk-probability {
+            font-size: 2.5rem;
+            line-height: 1;
+        }
+        
+        .risk-label {
+            font-size: 1.2rem;
+            margin-top: 10px;
+        }
+        
+        .risk-level-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-top: 15px;
+        }
+        
+        .risk-level-text.low { color: #11998e; }
+        .risk-level-text.medium { color: #f5576c; }
+        .risk-level-text.high { color: #eb3349; }
+        
+        .recommendations {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+        
+        .recommendations h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+        
+        .recommendations ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .recommendations li {
+            padding: 12px 0;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            align-items: flex-start;
+        }
+        
+        .recommendations li:last-child {
+            border-bottom: none;
+        }
+        
+        .recommendations li::before {
+            content: "OK";
+            color: #4facfe;
+            font-weight: bold;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+        
+        .disclaimer {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 0.85rem;
+            color: #856404;
+        }
+        
+        .reset-btn {
+            background: #6c757d;
+            margin-top: 15px;
+        }
+        
+        .reset-btn:hover {
+            background: #5a6268;
+            box-shadow: 0 5px 20px rgba(108, 117, 125, 0.4);
+        }
+        
+        /* 认知训练游戏和资源样式 */
+        .cognitive-training {
+            margin-top: 25px;
+        }
+        
+        .training-intro {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .training-intro h3 {
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+        
+        .training-intro p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+        
+        .game-section {
+            margin-bottom: 25px;
+        }
+        
+        .game-section h4 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .game-section h4::before {
+            content: "🎮";
+            margin-right: 10px;
+        }
+        
+        /* 记忆翻牌游戏 */
+        .memory-game {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .memory-game h5 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .memory-game p {
+            color: #666;
+            font-size: 0.9rem;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        
+        .memory-cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            max-width: 320px;
+            margin: 0 auto;
+        }
+        
+        .memory-card {
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: white;
+        }
+        
+        .memory-card:hover {
+            transform: scale(1.05);
+        }
+        
+        .memory-card.flipped {
+            background: white;
+            border: 2px solid #4facfe;
+        }
+        
+        .memory-card.matched {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            cursor: default;
+        }
+        
+        .game-stats {
+            text-align: center;
+            margin-top: 15px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .game-btn {
+            display: block;
+            width: 200px;
+            margin: 15px auto 0;
+            padding: 12px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .game-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(240, 147, 251, 0.4);
+        }
+        
+        /* 数字记忆游戏 */
+        .number-game {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .number-game h5 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .number-game p {
+            color: #666;
+            font-size: 0.9rem;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        
+        .number-display {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 2.5rem;
+            font-weight: bold;
+            text-align: center;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            letter-spacing: 10px;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .number-input {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.5rem;
+            text-align: center;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            letter-spacing: 5px;
+        }
+        
+        .number-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .number-result {
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-top: 10px;
+            min-height: 30px;
+        }
+        
+        .number-result.correct {
+            color: #11998e;
+        }
+        
+        .number-result.wrong {
+            color: #eb3349;
+        }
+        
+        /* 视频资源 */
+        .video-section {
+            margin-top: 25px;
+        }
+        
+        .video-section h4 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .video-section h4::before {
+            content: "📺";
+            margin-right: 10px;
+        }
+        
+        .video-list {
+            display: grid;
+            gap: 15px;
+        }
+        
+        .video-item {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s;
+        }
+        
+        .video-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+        
+        .video-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        
+        .video-info h5 {
+            color: #333;
+            margin-bottom: 5px;
+            font-size: 1rem;
+        }
+        
+        .video-info p {
+            color: #666;
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+        
+        .video-info a {
+            color: #4facfe;
+            text-decoration: none;
+            font-size: 0.9rem;
+            display: inline-block;
+            margin-top: 8px;
+        }
+        
+        .video-info a:hover {
+            text-decoration: underline;
+        }
+        
+        /* 日常训练建议 */
+        .daily-tips {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .daily-tips h4 {
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+        
+        .daily-tips ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .daily-tips li {
+            padding: 8px 0;
+            display: flex;
+            align-items: center;
+            font-size: 0.95rem;
+        }
+        
+        .daily-tips li::before {
+            content: "✓";
+            margin-right: 10px;
+            font-weight: bold;
+        }
+        
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .card-body {
+                padding: 20px;
+            }
+            
+            .risk-circle {
+                width: 150px;
+                height: 150px;
+            }
+            
+            .risk-probability {
+                font-size: 2rem;
+            }
+            
+            .memory-cards {
+                grid-template-columns: repeat(4, 1fr);
+                max-width: 280px;
+            }
+            
+            .memory-card {
+                font-size: 1.4rem;
+            }
+            
+            .number-display {
+                font-size: 2rem;
+                letter-spacing: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>社区老年人MCI风险分层评估系统</h1>
+            
+        </div>
+        
+        <div class="card" id="inputCard">
+            <div class="card-header">
+                请填写以下信息
+            </div>
+            <div class="card-body">
+                <div class="form-group">
+                    <label>1. 退休前职业类型</label>
+                    <select id="work2">
+                        <option value="">-- 请选择 --</option>
+                        <option value="1">农林牧渔水利业生产人员</option>
+                        <option value="2">生产、运输设备操作人员及有关人员</option>
+                        <option value="3">商业、服务业人员</option>
+                        <option value="4">专业、技术人员</option>
+                        <option value="5">其他人员</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>2. 家庭月收入</label>
+                    <select id="income3">
+                        <option value="">-- 请选择 --</option>
+                        <option value="1">小于3000元/月</option>
+                        <option value="2">3000-5000元/月</option>
+                        <option value="3">大于5000元/月</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>3. 每日睡眠时长</label>
+                    <select id="sltime2">
+                        <option value="">-- 请选择 --</option>
+                        <option value="1">短睡眠（小于6小时/天）</option>
+                        <option value="2">适度睡眠（6-8小时/天）</option>
+                        <option value="3">长睡眠（大于8小时/天）</option>
+                    </select>
+                </div>
+                
+                <button class="btn" onclick="calculateRisk()">评估MCI风险</button>
+            </div>
+        </div>
+        
+        <div class="card result-section" id="resultCard">
+            <div class="card-header">
+                评估结果
+            </div>
+            <div class="card-body">
+                <div class="risk-indicator">
+                    <div class="risk-circle" id="riskCircle">
+                        <span class="risk-probability" id="riskProbability">--</span>
+                        <span class="risk-label">MCI风险概率</span>
+                    </div>
+                    <div class="risk-level-text" id="riskLevelText">--</div>
+                </div>
+                
+                <div class="recommendations" id="recommendations">
+                    <h3>临床建议</h3>
+                    <ul id="recommendationList"></ul>
+                </div>
+                
+                <button class="btn reset-btn" onclick="resetForm()">重新评估</button>
+            </div>
+        </div>
+        
+        <!-- 认知训练游戏和资源（仅中高风险显示） -->
+        <div class="card result-section" id="trainingCard">
+            <div class="card-header game-header">
+                🧠 认知训练资源
+            </div>
+            <div class="card-body">
+                <div class="training-intro">
+                    <h3>认知训练有助于维持和提升大脑功能</h3>
+                    <p>研究表明，定期进行认知训练可以帮助延缓认知功能下降。以下是一些简单有效的训练方法，建议每天坚持练习10-15分钟。</p>
+                </div>
+                
+                <div class="game-section">
+                    <h4>互动小游戏</h4>
+                    
+                    <!-- 记忆翻牌游戏 -->
+                    <div class="memory-game">
+                        <h5>🃏 记忆翻牌游戏</h5>
+                        <p>翻开卡片，找出相同的配对。训练您的短期记忆和注意力。</p>
+                        <div class="memory-cards" id="memoryCards"></div>
+                        <div class="game-stats">
+                            已配对: <span id="matchCount">0</span>/6 | 翻牌次数: <span id="flipCount">0</span>
+                        </div>
+                        <button class="game-btn" onclick="initMemoryGame()">重新开始</button>
+                    </div>
+                    
+                    <!-- 数字记忆游戏 -->
+                    <div class="number-game">
+                        <h5>🔢 数字记忆游戏</h5>
+                        <p>记住显示的数字序列，然后输入。随着关卡提升，数字会越来越长。</p>
+                        <div class="number-display" id="numberDisplay">点击开始</div>
+                        <input type="text" class="number-input" id="numberInput" placeholder="输入您记住的数字" disabled>
+                        <button class="game-btn" id="numberBtn" onclick="startNumberGame()">开始游戏</button>
+                        <div class="number-result" id="numberResult"></div>
+                        <div class="game-stats">
+                            当前关卡: <span id="numberLevel">1</span> | 最高记录: <span id="numberBest">0</span>位数字
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="video-section">
+                    <h4>推荐认知训练视频</h4>
+                    <div class="video-list">
+                        <div class="video-item">
+                            <div class="video-icon">▶</div>
+                            <div class="video-info">
+                                <h5>手指操健脑训练</h5>
+                                <p>通过简单的手指运动刺激大脑，每天5分钟，有效提升手脑协调能力和认知功能。</p>
+                                <a href="https://search.bilibili.com/all?keyword=老年人手指操健脑" target="_blank">搜索相关视频 →</a>
+                            </div>
+                        </div>
+                        <div class="video-item">
+                            <div class="video-icon">▶</div>
+                            <div class="video-info">
+                                <h5>老年人记忆力训练</h5>
+                                <p>专为老年人设计的记忆力训练方法，包含数字记忆、图形记忆等多种练习。</p>
+                                <a href="https://search.bilibili.com/all?keyword=老年人记忆力训练" target="_blank">搜索相关视频 →</a>
+                            </div>
+                        </div>
+                        <div class="video-item">
+                            <div class="video-icon">▶</div>
+                            <div class="video-info">
+                                <h5>太极拳入门教学</h5>
+                                <p>太极拳结合身体运动和专注力训练，是非常适合老年人的认知-运动双重训练方式。</p>
+                                <a href="https://search.bilibili.com/all?keyword=老年人太极拳入门教学" target="_blank">搜索相关视频 →</a>
+                            </div>
+                        </div>
+                        <div class="video-item">
+                            <div class="video-icon">▶</div>
+                            <div class="video-info">
+                                <h5>脑力激荡益智游戏</h5>
+                                <p>包含数独、找不同、逻辑推理等多种益智游戏，全面锻炼大脑各项功能。</p>
+                                <a href="https://search.bilibili.com/all?keyword=老年人益智游戏脑力训练" target="_blank">搜索相关视频 →</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="daily-tips">
+                    <h4>📋 每日认知训练建议</h4>
+                    <ul>
+                        <li>每天阅读报纸或书籍30分钟</li>
+                        <li>学习一项新技能，如使用智能手机、学习书法</li>
+                        <li>与家人朋友进行棋牌游戏</li>
+                        <li>尝试用非惯用手完成日常活动</li>
+                        <li>每天回忆并记录当天发生的3件事</li>
+                        <li>学唱一首新歌或背诵一首诗</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="disclaimer" style="background: #fff3cd; border: 1px solid #ffc107; border-radius: 10px; padding: 15px; margin-top: 20px; font-size: 0.85rem; color: #856404;">
+            <strong>免责声明：</strong>本评估系统仅供参考，不能替代专业医疗诊断。评估结果应结合临床实际情况综合判断。如有疑虑，请咨询专业医疗机构。
+        </div>
+    </div>
+    
+    <script>
+        var probabilityMap = {
+            "1_1_1": 0.1566,
+            "1_1_2": 0.2961,
+            "1_1_3": 0.4663,
+            "1_2_1": 0.312,
+            "1_2_2": 0.2329,
+            "1_2_3": 0.2849,
+            "1_3_1": 0.0391,
+            "1_3_2": 0.0359,
+            "1_3_3": 0.0892,
+            "2_1_1": 0.3096,
+            "2_1_2": 0.369,
+            "2_1_3": 0.4641,
+            "2_2_1": 0.3554,
+            "2_2_2": 0.1003,
+            "2_2_3": 0.2997,
+            "2_3_1": 0.1499,
+            "2_3_2": 0.1199,
+            "2_3_3": 0.32,
+            "3_1_1": 0.1633,
+            "3_1_2": 0.2642,
+            "3_1_3": 0.4262,
+            "3_2_1": 0.1168,
+            "3_2_2": 0.045,
+            "3_2_3": 0.198,
+            "3_3_1": 0.0226,
+            "3_3_2": 0.0176,
+            "3_3_3": 0.0663,
+            "4_1_1": 0.0581,
+            "4_1_2": 0.132,
+            "4_1_3": 0.2385,
+            "4_2_1": 0.0555,
+            "4_2_2": 0.0865,
+            "4_2_3": 0.1778,
+            "4_3_1": 0.0185,
+            "4_3_2": 0.023,
+            "4_3_3": 0.0404,
+            "5_1_1": 0.1248,
+            "5_1_2": 0.1481,
+            "5_1_3": 0.3093,
+            "5_2_1": 0.2086,
+            "5_2_2": 0.2695,
+            "5_2_3": 0.1043,
+            "5_3_1": 0.0244,
+            "5_3_2": 0.0428,
+            "5_3_3": 0.0556
+        };
+        
+        function calculateRisk() {
+            var work2 = document.getElementById('work2').value;
+            var income3 = document.getElementById('income3').value;
+            var sltime2 = document.getElementById('sltime2').value;
+            
+            if (!work2 || !income3 || !sltime2) {
+                alert('请完整填写所有信息！');
+                return;
+            }
+            
+            var key = work2 + "_" + income3 + "_" + sltime2;
+            var probability = probabilityMap[key] || 0.10;
+            
+            var riskLevel, riskClass, recommendations;
+            
+            // 根据睡眠情况生成针对性建议
+            var sleepAdvice = "";
+            if (sltime2 == "1") {
+                sleepAdvice = "建议适当增加睡眠时间，保证每天6-8小时的优质睡眠";
+            } else if (sltime2 == "3") {
+                sleepAdvice = "建议适当减少睡眠时间，保持每天6-8小时的规律作息";
+            } else {
+                sleepAdvice = "请继续保持当前良好的睡眠习惯";
+            }
+            
+            var showTraining = false;
+            
+            if (probability < 0.15) {
+                riskLevel = "低风险";
+                riskClass = "low";
+                recommendations = [
+                    "您目前的MCI风险较低，请继续保持健康的生活方式",
+                    "建议每年进行一次认知功能筛查",
+                    sleepAdvice,
+                    "坚持适度的体育锻炼和社交活动",
+                    "保持阅读、下棋等认知刺激活动"
+                ];
+                showTraining = false;
+            } else if (probability < 0.30) {
+                riskLevel = "中风险";
+                riskClass = "medium";
+                recommendations = [
+                    "您存在一定的MCI风险，建议加强认知健康管理",
+                    "建议每6个月进行一次认知功能评估",
+                    "积极参与社区认知训练项目",
+                    sleepAdvice,
+                    "增加社交活动，避免社会隔离"
+                ];
+                showTraining = true;
+            } else {
+                riskLevel = "高风险";
+                riskClass = "high";
+                recommendations = [
+                    "您的MCI风险较高，建议寻求医生帮忙开展进一步的认知功能评估",
+                    "积极参与社区认知训练项目",
+                    sleepAdvice,
+                    "增加社交活动，避免社会隔离",
+                    "坚持适度的体育锻炼，如散步、太极拳等"
+                ];
+                showTraining = true;
+            }
+            
+            document.getElementById('riskProbability').textContent = (probability * 100).toFixed(1) + '%';
+            document.getElementById('riskLevelText').textContent = '【' + riskLevel + '】';
+            document.getElementById('riskLevelText').className = 'risk-level-text ' + riskClass;
+            
+            var riskCircle = document.getElementById('riskCircle');
+            riskCircle.className = 'risk-circle ' + riskClass;
+            
+            var recommendationList = document.getElementById('recommendationList');
+            var recHtml = '';
+            for (var i = 0; i < recommendations.length; i++) {
+                recHtml += '<li>' + recommendations[i] + '</li>';
+            }
+            recommendationList.innerHTML = recHtml;
+            
+            document.getElementById('resultCard').classList.add('show');
+            
+            // 根据风险等级显示或隐藏认知训练部分
+            var trainingCard = document.getElementById('trainingCard');
+            if (showTraining) {
+                trainingCard.classList.add('show');
+                initMemoryGame();
+                resetNumberGame();
+            } else {
+                trainingCard.classList.remove('show');
+            }
+            
+            document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function resetForm() {
+            document.getElementById('work2').value = '';
+            document.getElementById('income3').value = '';
+            document.getElementById('sltime2').value = '';
+            document.getElementById('resultCard').classList.remove('show');
+            document.getElementById('trainingCard').classList.remove('show');
+            document.getElementById('inputCard').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // ========== 记忆翻牌游戏 ==========
+        var memoryEmojis = ['🍎', '🍊', '🍋', '🍇', '🍓', '🍑'];
+        var memoryCards = [];
+        var flippedCards = [];
+        var matchedPairs = 0;
+        var flipCount = 0;
+        var canFlip = true;
+        
+        function initMemoryGame() {
+            memoryCards = [];
+            flippedCards = [];
+            matchedPairs = 0;
+            flipCount = 0;
+            canFlip = true;
+            
+            // 创建配对卡片
+            var cards = [];
+            for (var i = 0; i < memoryEmojis.length; i++) {
+                cards.push({ emoji: memoryEmojis[i], id: i * 2 });
+                cards.push({ emoji: memoryEmojis[i], id: i * 2 + 1 });
+            }
+            
+            // 洗牌
+            for (var i = cards.length - 1; i > 0; i--) {
+                var j = Math.floor(Math.random() * (i + 1));
+                var temp = cards[i];
+                cards[i] = cards[j];
+                cards[j] = temp;
+            }
+            
+            memoryCards = cards;
+            
+            // 渲染卡片
+            var container = document.getElementById('memoryCards');
+            var html = '';
+            for (var i = 0; i < cards.length; i++) {
+                html += '<div class="memory-card" data-index="' + i + '" onclick="flipCard(' + i + ')">?</div>';
+            }
+            container.innerHTML = html;
+            
+            updateMemoryStats();
+        }
+        
+        function flipCard(index) {
+            if (!canFlip) return;
+            
+            var cardEl = document.querySelector('.memory-card[data-index="' + index + '"]');
+            if (cardEl.classList.contains('flipped') || cardEl.classList.contains('matched')) return;
+            
+            // 翻开卡片
+            cardEl.classList.add('flipped');
+            cardEl.textContent = memoryCards[index].emoji;
+            flippedCards.push({ index: index, emoji: memoryCards[index].emoji });
+            flipCount++;
+            
+            if (flippedCards.length === 2) {
+                canFlip = false;
+                
+                if (flippedCards[0].emoji === flippedCards[1].emoji) {
+                    // 配对成功
+                    setTimeout(function() {
+                        var card1 = document.querySelector('.memory-card[data-index="' + flippedCards[0].index + '"]');
+                        var card2 = document.querySelector('.memory-card[data-index="' + flippedCards[1].index + '"]');
+                        card1.classList.remove('flipped');
+                        card1.classList.add('matched');
+                        card2.classList.remove('flipped');
+                        card2.classList.add('matched');
+                        matchedPairs++;
+                        flippedCards = [];
+                        canFlip = true;
+                        updateMemoryStats();
+                        
+                        if (matchedPairs === 6) {
+                            setTimeout(function() {
+                                alert('恭喜！您完成了记忆游戏！\n共翻牌 ' + flipCount + ' 次');
+                            }, 300);
+                        }
+                    }, 500);
+                } else {
+                    // 配对失败，翻回去
+                    setTimeout(function() {
+                        var card1 = document.querySelector('.memory-card[data-index="' + flippedCards[0].index + '"]');
+                        var card2 = document.querySelector('.memory-card[data-index="' + flippedCards[1].index + '"]');
+                        card1.classList.remove('flipped');
+                        card1.textContent = '?';
+                        card2.classList.remove('flipped');
+                        card2.textContent = '?';
+                        flippedCards = [];
+                        canFlip = true;
+                    }, 1000);
+                }
+            }
+            
+            updateMemoryStats();
+        }
+        
+        function updateMemoryStats() {
+            document.getElementById('matchCount').textContent = matchedPairs;
+            document.getElementById('flipCount').textContent = flipCount;
+        }
+        
+        // ========== 数字记忆游戏 ==========
+        var numberLevel = 1;
+        var numberBest = 0;
+        var currentNumber = '';
+        var numberGameState = 'ready'; // ready, showing, input
+        
+        function startNumberGame() {
+            if (numberGameState === 'ready') {
+                // 生成数字
+                var digits = numberLevel + 2; // 从3位数开始
+                currentNumber = '';
+                for (var i = 0; i < digits; i++) {
+                    currentNumber += Math.floor(Math.random() * 10);
+                }
+                
+                // 显示数字
+                numberGameState = 'showing';
+                document.getElementById('numberDisplay').textContent = currentNumber;
+                document.getElementById('numberInput').value = '';
+                document.getElementById('numberInput').disabled = true;
+                document.getElementById('numberBtn').textContent = '记住它...';
+                document.getElementById('numberBtn').disabled = true;
+                document.getElementById('numberResult').textContent = '';
+                
+                // 显示时间根据位数调整
+                var showTime = 1000 + (digits * 500);
+                
+                setTimeout(function() {
+                    document.getElementById('numberDisplay').textContent = '请输入';
+                    document.getElementById('numberInput').disabled = false;
+                    document.getElementById('numberInput').focus();
+                    document.getElementById('numberBtn').textContent = '确认';
+                    document.getElementById('numberBtn').disabled = false;
+                    numberGameState = 'input';
+                }, showTime);
+            } else if (numberGameState === 'input') {
+                checkNumber();
+            }
+        }
+        
+        function checkNumber() {
+            var userInput = document.getElementById('numberInput').value;
+            var resultEl = document.getElementById('numberResult');
+            
+            if (userInput === currentNumber) {
+                resultEl.textContent = '✓ 正确！进入下一关';
+                resultEl.className = 'number-result correct';
+                numberLevel++;
+                if (numberLevel + 2 > numberBest) {
+                    numberBest = numberLevel + 2;
+                }
+                updateNumberStats();
+                
+                setTimeout(function() {
+                    numberGameState = 'ready';
+                    document.getElementById('numberBtn').textContent = '下一关';
+                    document.getElementById('numberDisplay').textContent = '准备好了吗？';
+                }, 1000);
+            } else {
+                resultEl.textContent = '✗ 错误！正确答案是: ' + currentNumber;
+                resultEl.className = 'number-result wrong';
+                
+                setTimeout(function() {
+                    resetNumberGame();
+                }, 2000);
+            }
+        }
+        
+        function resetNumberGame() {
+            numberLevel = 1;
+            numberGameState = 'ready';
+            document.getElementById('numberDisplay').textContent = '点击开始';
+            document.getElementById('numberInput').value = '';
+            document.getElementById('numberInput').disabled = true;
+            document.getElementById('numberBtn').textContent = '开始游戏';
+            document.getElementById('numberBtn').disabled = false;
+            document.getElementById('numberResult').textContent = '';
+            updateNumberStats();
+        }
+        
+        function updateNumberStats() {
+            document.getElementById('numberLevel').textContent = numberLevel;
+            document.getElementById('numberBest').textContent = numberBest;
+        }
+        
+        // 支持回车键提交
+        document.addEventListener('DOMContentLoaded', function() {
+            var numberInput = document.getElementById('numberInput');
+            if (numberInput) {
+                numberInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter' && numberGameState === 'input') {
+                        checkNumber();
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
